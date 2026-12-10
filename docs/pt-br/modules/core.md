@@ -147,8 +147,8 @@ Prepara bancos, GeoServer e (no fluxo real) a primeira migração. Roda sem argu
 
 | Opção | Ação |
 |-------|------|
-| **1 — Demonstração** | Seed sintético do Brasil, **sem** fonte JDBC nem job de migração. Indicada para explorar a UI ou avaliar a stack. |
-| **2 — Adotante real (ETL via JDBC)** | Requer `./config.sh` antes. Pergunta **quando** e **como** a migração deve rodar (submenu abaixo). Grava em `dsp-db` + `dsp-geoserver-db`. |
+| **1 — Demonstração** | Seed sintético do Brasil, **sem** fonte JDBC nem job de migração. Indicada para explorar a UI ou avaliar a stack. Não é teste de volume. |
+| **2 — Adotante real (ETL via JDBC)** | Requer `./config.sh` antes. Pergunta **quando** e **como** a migração deve rodar (submenu abaixo). Grava em `dsp-db` + `dsp-geoserver-db`. Para **gerar uma origem fake grande do Brasil** e apontar o JDBC aqui, veja [Gerar bases grandes para teste](../guides/large-test-databases.md). |
 | **3 — Configuração RER** | Mesmo caminho do adotante real, sem perguntas de agenda. Use depois da opção 4 do `./config.sh`. A primeira migração roda neste setup (`continuous`); em seguida a re-sincronização dos dados e a geração de arquivos de download usam `*/2 * * * *`. |
 | **4 — Status / cleanup / sair** | Status dos containers e URLs; opcionalmente remove recursos Docker do projeto. Não sobe nem migra. |
 

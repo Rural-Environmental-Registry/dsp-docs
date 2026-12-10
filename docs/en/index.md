@@ -99,6 +99,7 @@ flowchart LR
 | Learn about the 6 modules and how they connect | [DSP modules](dsp-modules.md) |
 | Try the DSP: run a local demo in minutes (synthetic seed, evaluation only) | [Quick start](guides/quick-start.md) |
 | Install everything on your own infrastructure | [Full installation](guides/full-installation.md) |
+| Generate a large Brazil source and test ETL, map, and jobs at that size | [Generate large test databases](guides/large-test-databases.md) |
 
 ## Documentation map
 
@@ -110,6 +111,7 @@ flowchart LR
 | [Installation guides](guides/full-installation.md) | Full installation with a real JDBC source |
 | [Architecture](architecture/overview.md) | Layers, data flow, databases |
 | [Module reference](modules/core.md) | Technical detail per repository |
+| [Generate large test databases](guides/large-test-databases.md) | Fake Brazil JDBC source — generate volume and test migration (menu options 1–6) |
 
 ---
 

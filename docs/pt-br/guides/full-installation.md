@@ -4,6 +4,8 @@
 
 Este guia é voltado a um **administrador de infraestrutura** responsável por colocar o DSP em produção, migrando dados reais de uma organização (o "adotante").
 
+Se você **ainda não** tem esse banco e precisa **gerar uma origem grande do Brasil** para **testar** migração, mapa e jobs, use [Gerar bases grandes para teste](large-test-databases.md) primeiro e depois a mesma opção **2** do `./setup.sh` abaixo.
+
 ## Requisitos de infraestrutura
 
 | Requisito     | Detalhe                                                                                                                         |

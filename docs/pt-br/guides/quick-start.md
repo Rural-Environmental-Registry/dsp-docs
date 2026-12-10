@@ -5,7 +5,7 @@
 Este guia é **só para ver o DSP funcionando** na sua máquina: sobe uma demo local com seed sintético do Brasil (dados de exemplo no mapa), sem conectar nenhum banco da sua organização. Você navega no site, explora filtros, KPIs e o mapa — é o caminho mais rápido para **conhecer a interface**, não para publicar ou migrar dados reais.
 
 !!! warning "Instalação com dados reais"
-    Para **instalar e configurar com dados reais**, use o guia [Instalação completa](full-installation.md).
+    Para **instalar e configurar com dados reais**, use o guia [Instalação completa](full-installation.md). Para **gerar uma origem grande do Brasil** e **testar** a migração nesse tamanho, use [Gerar bases grandes para teste](large-test-databases.md) — isso não é esta demo.
 
 ## Pré-requisito
 
@@ -119,6 +119,7 @@ Com o `./start.sh` finalizado e os containers no ar, abra no navegador **http://
 | Quero... | Página |
 |----------|--------|
 | Entender a arquitetura completa | [Arquitetura — Visão geral](../architecture/overview.md) |
+| Gerar uma origem grande de teste e rodar o ETL nela | [Gerar bases grandes para teste](large-test-databases.md) |
 | Instalar com dados reais de uma organização | [Instalação completa](full-installation.md) |
 | Detalhar o job de migração | [dsp-job-data-migration — Visão geral](../modules/job-data-migration/overview.md) |
 | Entender pré-geração de downloads (adotante real) | [dsp-job-geo-file-generation](../modules/job-geo-file-generation/overview.md) |

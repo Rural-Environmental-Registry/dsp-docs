@@ -50,6 +50,8 @@ Cada execução da migração faz **dual-write**: um destino operacional (`dsp-d
 
 Na **demo local** ([Começando rápido](../guides/quick-start.md)) não há banco de origem externo: o `setup.sh` aplica um seed sintético direto nos dois Postgres. Object storage e job geo-file costumam ficar desligados; downloads pequenos podem usar só o GeoServer Download.
 
+Para **gerar uma origem grande de teste** (JDBC fake do Brasil) e migrá-la como um adotante, veja [Gerar bases grandes para teste](../guides/large-test-databases.md). Essa origem é o serviço Compose `dsp-source-fake-brasil`, não o `dsp-db`.
+
 ---
 
 ## Detalhe dos Postgres do Compose

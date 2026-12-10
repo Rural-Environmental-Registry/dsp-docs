@@ -50,6 +50,8 @@ Each migration run performs **dual-write**: one operational destination (`dsp-db
 
 In the **local demo** ([Quick start](../guides/quick-start.md)) there is no external source database: `setup.sh` applies synthetic seed directly to both Postgres instances. Object storage and the geo-file job are usually off; small downloads may use GeoServer Download only.
 
+To **generate a large test source** (fake Brazil JDBC) and migrate it like an adopter, see [Generate large test databases](../guides/large-test-databases.md). That origin is the Compose service `dsp-source-fake-brasil`, not `dsp-db`.
+
 ---
 
 ## Compose Postgres detail

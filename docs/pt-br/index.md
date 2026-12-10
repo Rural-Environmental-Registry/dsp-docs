@@ -99,6 +99,7 @@ flowchart LR
 | Conhecer os 6 módulos e como se conectam | [Módulos do DSP](dsp-modules.md) |
 | Testar o DSP: rodar uma demo local em poucos minutos (seed sintético, só para avaliação) | [Começando rápido](guides/quick-start.md) |
 | Instalar tudo em infraestrutura própria | [Instalação completa](guides/full-installation.md) |
+| Gerar uma origem grande do Brasil e testar ETL, mapa e jobs nesse tamanho | [Gerar bases grandes para teste](guides/large-test-databases.md) |
 
 ## Mapa da documentação
 
@@ -110,6 +111,7 @@ flowchart LR
 | [Guias de instalação](guides/full-installation.md) | Instalação completa com fonte JDBC real |
 | [Arquitetura](architecture/overview.md) | Camadas, fluxo de dados, bancos |
 | [Referência dos módulos](modules/core.md) | Detalhe técnico de cada repositório |
+| [Gerar bases grandes para teste](guides/large-test-databases.md) | Origem JDBC fake do Brasil — gerar volume e testar a migração (opções 1–6 do menu) |
 
 ---
 

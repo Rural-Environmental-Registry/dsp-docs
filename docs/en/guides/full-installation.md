@@ -4,6 +4,8 @@
 
 This guide targets an **infrastructure administrator** responsible for putting the DSP in production, migrating real data from an organization (the "adopter").
 
+If you do **not** have that database yet and need to **generate a large Brazil source** to **test** migration, map, and jobs, use [Generate large test databases](large-test-databases.md) first, then the same `./setup.sh` option **2** as below.
+
 ## Infrastructure requirements
 
 | Requirement | Detail |

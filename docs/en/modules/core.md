@@ -147,8 +147,8 @@ Prepares databases, GeoServer, and (real flow) the first migration. Runs with no
 
 | Option | Action |
 |--------|--------|
-| **1 — Demonstration** | Synthetic Brazil seed, **no** JDBC source or migration job. For exploring the UI or evaluating the stack. |
-| **2 — Real adopter (ETL via JDBC)** | Requires `./config.sh` first. Asks **when** and **how** migration should run (submenu below). Writes to `dsp-db` + `dsp-geoserver-db`. |
+| **1 — Demonstration** | Synthetic Brazil seed, **no** JDBC source or migration job. For exploring the UI or evaluating the stack. Not a large-volume test. |
+| **2 — Real adopter (ETL via JDBC)** | Requires `./config.sh` first. Asks **when** and **how** migration should run (submenu below). Writes to `dsp-db` + `dsp-geoserver-db`. To **generate a large fake Brazil source** and point JDBC here, see [Generate large test databases](../guides/large-test-databases.md). |
 | **3 — RER configuration** | Same real-adopter path, without the schedule questions. Use after `./config.sh` option 4. First migration runs during setup (`continuous`); then data re-sync and download-file generation both use `*/2 * * * *`. |
 | **4 — Status / cleanup / exit** | Container status and URLs; optionally removes Docker resources for the project. Does not start or migrate. |
 

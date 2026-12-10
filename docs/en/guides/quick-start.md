@@ -5,7 +5,7 @@
 This guide is **only to see the DSP running** on your machine: it starts a local demo with a synthetic Brazil seed (sample data on the map), without connecting any database from your organization. You browse the site, explore filters, KPIs, and the map — the fastest path to **get to know the UI**, not to publish or migrate real data.
 
 !!! warning "Installation with real data"
-    To **install and configure with real data**, use [Full installation](full-installation.md).
+    To **install and configure with real data**, use [Full installation](full-installation.md). To **generate a large Brazil source** and **test** migration at that size, use [Generate large test databases](large-test-databases.md) — that is not this demo.
 
 ## Prerequisites
 
@@ -119,6 +119,7 @@ With `./start.sh` finished and containers running, open **http://localhost:8026/
 | I want to... | Page |
 |----------|--------|
 | Understand the full architecture | [Architecture — Overview](../architecture/overview.md) |
+| Generate a large test source and run ETL against it | [Generate large test databases](large-test-databases.md) |
 | Install with real organization data | [Full installation](full-installation.md) |
 | Detail the migration job | [dsp-job-data-migration — Overview](../modules/job-data-migration/overview.md) |
 | Understand download pre-generation (real adopter) | [dsp-job-geo-file-generation](../modules/job-geo-file-generation/overview.md) |

@@ -73,6 +73,16 @@ nav = [
       },
     ]
   },
+  { "Gerar bases grandes para teste" = [
+      { "Visão geral" = "guides/large-test-databases.md" },
+      { "Inicializar ambiente" = "guides/large-test-initialize.md" },
+      { "Gerenciar imóveis" = "guides/large-test-properties.md" },
+      { "Injetar defeitos" = "guides/large-test-defects.md" },
+      { "Conferir status" = "guides/large-test-status.md" },
+      { "Gerar configuração do DSP" = "guides/large-test-dsp-config.md" },
+      { "Gerenciar infraestrutura" = "guides/large-test-status.md#opcao-6-manage-infrastructure" },
+    ]
+  },
 ]
 
 # With the "extra_css" option you can add your own CSS styling to customize
