@@ -199,15 +199,17 @@ Detalhe do cálculo: [Cálculo de KPIs](job-data-migration/overview.md#calculo-d
 O catálogo de temas de download vem de `downloadThemesConfig.json`, gerado pelo `./config.sh` do core a partir de `area_of_interest` e `etl.layers[]`. O backend:
 
 1. Valida território (nível 2 obrigatório, nível 3 opcional) no `dsp-db`.
-2. Monta filtro CQL por tema.
-3. Consulta o **GeoServer Download** via WFS (`GetFeature` com `resultType=hits` na busca; `outputFormat=csv` ou `outputFormat=gpkg` no download) em `DSP_GEOSERVER_WFS_BASE_URL`.
-4. Para temas com feições no recorte, consulta `updated_at` via WFS (`sortBy`, `count=1`) e preenche `lastUpdate` na resposta (data de negócio).
-5. Lê a metadata `generated-at` do objeto no storage (`HeadObject` do primeiro formato do tema) e preenche `lastFileGenerated`. O job grava esse instante no mesmo ISO UTC do CSV (`yyyy-MM-dd'T'HH:mm:ss'Z'`, exemplo `2026-09-10T16:55:19Z`), sem fração de segundo — não usa `Instant.toString()`. Sem objeto ou storage desligado, o campo fica `null`.
-6. Devolve status ou os bytes do arquivo ao frontend — o browser não acessa o GeoServer para arquivos de download.
+2. Na busca, faz `HeadObject` do primeiro formato do tema no storage.
+3. Se o objeto existe, os formatos ficam disponíveis. `generated-at` preenche `lastFileGenerated` e `data-updated-at` preenche `lastUpdate`. A busca não consulta o WFS.
+4. Se o objeto não existe ou o storage está desligado, a busca usa o WFS em `DSP_GEOSERVER_WFS_BASE_URL`: `resultType=hits` para disponibilidade e `updated_at` (`sortBy`, `count=1`) para `lastUpdate`. `lastFileGenerated` fica `null`.
+5. No download do arquivo, consulta o WFS (`resultType=hits`) e só então entrega o arquivo: o bucket tem prioridade e o corpo do S3 segue em stream para a resposta, sem carregar o objeto inteiro na memória. O WFS (`outputFormat=csv` ou `gpkg`) é o fallback e continua em buffer.
+6. Devolve status ou os bytes ao frontend — o browser não acessa o GeoServer nem o bucket.
 
-O CSV vem do bucket ou, na falta do objeto, do WFS `outputFormat=csv`. O GPKG segue o mesmo caminho (`outputFormat=gpkg`) no download. Na busca, CSV e GPKG ficam disponíveis **somente** quando há feições no recorte (WFS). O download só entrega bytes se o recorte tiver feições; dentro disso, prioriza o bucket e usa o WFS como fallback. Objeto antigo no bucket com recorte vazio retorna indisponível (404) até o job geo-file remover o arquivo. O ZIP da área de interesse leva só o formato pedido (`format=csv` ou `format=gpkg`) dos temas que declaram esse formato e têm feições no recorte. O GPKG do fallback sai em `EPSG:4326`; o arquivo gerado pelo job mantém o SRID da camada.
+O job grava `generated-at` (instante do `PutObject`) e `data-updated-at` (maior `updated_at` do recorte) no mesmo ISO UTC do CSV (`yyyy-MM-dd'T'HH:mm:ss'Z'`, exemplo `2026-09-10T16:55:19Z`), sem fração de segundo — não usa `Instant.toString()`. Coluna `date` vai como `yyyy-MM-dd`. Sem valor, a metadata correspondente não entra no objeto.
 
-Se `updated_at` faltar no WFS, a busca continua OK e `lastUpdate` fica `null` (UI exibe `—`). Sem `generated-at`, `lastFileGenerated` também fica `null` (UI exibe `—`). Arquivos já no bucket só passam a ter `generated-at` na próxima geração bem-sucedida.
+O CSV vem do bucket ou, na falta do objeto, do WFS `outputFormat=csv`. O GPKG segue o mesmo caminho (`outputFormat=gpkg`) no download. Na busca de L2/L3, CSV e GPKG ficam disponíveis quando o objeto do primeiro formato existe, mesmo que o recorte tenha esvaziado depois da geração — o job apaga o objeto quando o recorte fica vazio. Sem objeto, a disponibilidade volta a ser a contagem de feições no WFS. O download do arquivo continua exigindo feições no recorte: objeto antigo com recorte vazio retorna 404 até o job remover o arquivo. O ZIP da área de interesse leva só o formato pedido (`format=csv` ou `format=gpkg`) dos temas que declaram esse formato e têm feições no recorte. O GPKG do fallback sai em `EPSG:4326`; o arquivo gerado pelo job mantém o SRID da camada.
+
+Se `updated_at` faltar no WFS, ou se o objeto existir sem `data-updated-at`, a busca continua OK e `lastUpdate` fica `null` (UI exibe `—`). Sem `generated-at`, `lastFileGenerated` também fica `null` (UI exibe `—`). Arquivos já no bucket só passam a ter `generated-at` e `data-updated-at` na próxima geração bem-sucedida.
 
 O CSV de download usa data/hora em **UTC**, texto ISO 8601 `yyyy-MM-dd'T'HH:mm:ss'Z'` (exemplo `2026-08-18T18:43:48Z`), sem fração de segundo. O job grava nesse padrão; o GeoServer Download usa o mesmo `csvDateFormat` com `TZ=UTC`. O backend só encaminha os bytes — não reconverte a data. Arquivos já no storage só nascem no formato novo na próxima geração.
 

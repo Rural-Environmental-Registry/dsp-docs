@@ -24,17 +24,22 @@ sequenceDiagram
   GsEx->>ExDb: Publica camadas WMS/WFS (mapa)
   GsDl->>ExDb: Publica as mesmas camadas para WFS (downloads)
   JobGeo->>ExDb: Lê geometria para montar CSV territorial
-  JobGeo->>S3: Grava CSV pré-gerado (API S3)
+  JobGeo->>S3: Grava arquivo e metadados (API S3)
   JobGeo->>DspDb: Metadados batch (schema geo_file_generation)
   Be->>DspDb: Lê dados de negócio (sem geometria completa)
   Fe->>Be: GET /config/installation (cards KPI)
   Fe->>Be: POST /totalizer/ (valores KPI)
   Fe->>Be: Consome API REST (busca, downloads)
   Fe->>Be: POST /downloads/search e GET /downloads/file
-  alt CSV pré-gerado existe no bucket
-    Be->>S3: Lê bytes do objeto
-  else fallback
-    Be->>GsDl: WFS GetFeature (disponibilidade e CSV)
+  alt busca e o objeto do tema existe
+    Be->>S3: HEAD (disponibilidade e datas)
+  else busca sem objeto
+    Be->>GsDl: WFS GetFeature (disponibilidade e updated_at)
+  end
+  alt arquivo pré-gerado existe no bucket
+    Be->>S3: Encaminha o objeto em stream
+  else fallback do arquivo
+    Be->>GsDl: WFS GetFeature (CSV ou GPKG)
   end
   Fe->>GsEx: Consome WMS/WFS diretamente para mapas e geometria AOI
 ```
@@ -52,7 +57,7 @@ sequenceDiagram
    - **GeoServer Download** — WFS usado pelo backend nas exportações quando não há CSV pré-gerado.
 5. **Job geo-file e SeaweedFS (adotante real).** O `dsp-job-geo-file-generation` roda em agenda (setup) quando o profile `object-storage` está ativo. Ele **não** lê o watermark diretamente: quem usa o watermark é o job de migração. A cada execução **concluída com sucesso**, a migração compara o que mudou desde o watermark anterior (mesma janela temporal do delta) e liga a flag `requires_s3_file_regeneration` nos territórios de nível 2 e 3 afetados no `dsp-db` — inclusive pais de municípios quando áreas de interesse mudaram e quando **camadas genéricas vinculadas à AOI** (temas `aoi_linked` nos downloads) têm feições criadas, atualizadas ou removidas no geo-target. Na primeira carga (sem watermark gravado), todos os territórios relevantes entram como pendentes. O geo-file, na rodada seguinte, lista só territórios com essa flag, lê as feições no `geoserver-db`, gera os CSV por tema/formato configurados e publica no **SeaweedFS** (`dsp-object-storage`, API S3); ao terminar cada território, desliga a flag e grava `last_generated_s3_file_at`. Metadados Spring Batch do geo-file ficam no schema `geo_file_generation` do `dsp-db` (isolados do `data_migration`). Se a migração falhar, as flags **não** são alteradas — evita publicar download com base incompleta. Na demo local sem JDBC, object storage e geo-file costumam ficar desligados; os passos abaixo que citam S3 não se aplicam.
 6. **Backend serve a API a partir do dsp-db.** O `dsp-backend` lê apenas `dsp-db` para dados de negócio; como esse banco não tem geometria completa, a API não expõe polígonos inteiros — apenas bounding box e centroide, além dos atributos operacionais. Os cards da Home usam `TotalizerService`: contagem/soma de `area` na AOI e somas em `kpi_measure` por `kpi_name`, conforme `installation-config.json`. Interações de clique/seleção que usam essas representações leves podem ser um pouco menos precisas que o desenho no mapa (trade-off de performance; ver [Arquitetura — Fluxo de dados](overview.md#fluxo-de-dados)).
-7. **Downloads passam pelo backend.** A tela consome `POST /downloads/search` e `GET /downloads/file`. O backend valida o território no `dsp-db`. Se o CSV pré-gerado existir no SeaweedFS, devolve esses bytes; senão consulta o GeoServer Download via WFS (URL interna na rede Docker). O browser **não** baixa arquivos diretamente do GeoServer nem do bucket.
+7. **Downloads passam pelo backend.** A tela consome `POST /downloads/search` e `GET /downloads/file`. O backend valida o território no `dsp-db`. Na busca, se o objeto do tema existe no SeaweedFS, um `HeadObject` define disponibilidade e as duas datas; senão a busca usa o WFS. No download do arquivo, se o objeto existe, encaminha o corpo em stream; senão consulta o GeoServer Download via WFS (URL interna na rede Docker). O browser **não** baixa arquivos diretamente do GeoServer nem do bucket.
 8. **Mapas continuam com consumo direto do GeoServer Exhibition.** O `dsp-frontend` consome WMS/WFS do Exhibition para desenhar camadas e carregar geometria de AOI — integração separada dos downloads de arquivo.
 
 Com object storage, a exportação pesada sai do caminho crítico do GeoServer Download na maior parte dos casos; o WFS do Download permanece como fallback. A geometria completa continua em um único PostGIS (`geoserver-db`).
