@@ -202,7 +202,7 @@ O catálogo de temas de download vem de `downloadThemesConfig.json`, gerado pelo
 2. Na busca, faz `HeadObject` do primeiro formato do tema no storage.
 3. Se o objeto existe, os formatos ficam disponíveis. `generated-at` preenche `lastFileGenerated` e `data-updated-at` preenche `lastUpdate`. A busca não consulta o WFS.
 4. Se o objeto não existe ou o storage está desligado, a busca usa o WFS em `DSP_GEOSERVER_WFS_BASE_URL`: `resultType=hits` para disponibilidade e `updated_at` (`sortBy`, `count=1`) para `lastUpdate`. `lastFileGenerated` fica `null`.
-5. No download do arquivo, consulta o WFS (`resultType=hits`) e só então entrega o arquivo: o bucket tem prioridade e o corpo do S3 segue em stream para a resposta, sem carregar o objeto inteiro na memória. O WFS (`outputFormat=csv` ou `gpkg`) é o fallback e continua em buffer.
+5. No download do arquivo, consulta o WFS (`resultType=hits`) e só então entrega o arquivo: o bucket tem prioridade e o corpo do S3 segue em stream para a resposta, sem carregar o objeto inteiro na memória. O WFS (`outputFormat=csv` ou `gpkg`) é o fallback e também segue em stream, sem `byte[]`.
 6. Devolve status ou os bytes ao frontend — o browser não acessa o GeoServer nem o bucket.
 
 O job grava `generated-at` (instante do `PutObject`) e `data-updated-at` (maior `updated_at` do recorte) no mesmo ISO UTC do CSV (`yyyy-MM-dd'T'HH:mm:ss'Z'`, exemplo `2026-09-10T16:55:19Z`), sem fração de segundo — não usa `Instant.toString()`. Coluna `date` vai como `yyyy-MM-dd`. Sem valor, a metadata correspondente não entra no objeto.
