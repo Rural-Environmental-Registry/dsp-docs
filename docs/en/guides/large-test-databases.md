@@ -19,6 +19,8 @@ Answer the questions. Each option has a page on what is generated and what the w
 
     Use it to **generate large datasets**, **test infrastructure** (disk, RAM, load time, GeoServers), and **develop** along the same path as a real install: JDBC migration, map, KPIs, and downloads, at scale.
 
+To **plan disk and load window** for about **1 million properties** with the same menu profile (10% complex geometry, four themes, CSV/GPKG per state and municipality), see the [reference measurement (1M properties)](large-test-measurement-1m.md): ~**12 h 25 min** and ~**211 GB** in the DSP pipeline with JDBC source already loaded (~**13 h 40 min** / ~**249 GB** if the fake source is generated from scratch).
+
 ## Which path should I use?
 
 | I want to… | Use |
@@ -72,8 +74,9 @@ flowchart LR
 
 ## Pages in this guide
 
-| Menu | Page |
+| Menu / topic | Page |
 |------|------|
+| **Capacity planning (1M)** | [Reference measurement (1M properties)](large-test-measurement-1m.md) |
 | **[1] Initialize environment** | [Initialize environment](large-test-initialize.md) |
 | **[2] Manage properties (AOI)** | [Manage properties](large-test-properties.md) |
 | **[3] Inject defects** | [Inject defects](large-test-defects.md) |

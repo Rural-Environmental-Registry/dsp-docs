@@ -52,7 +52,7 @@ If there are no meshes: *No meshes. Use [1] Initialize environment.* If there ar
 
 *Caption: source on port `20659`. Names are land + bird + adjective + color + two digits.*
 
-## Option 6 — Manage infrastructure
+## Option 6 — Manage infrastructure {#option-6-manage-infrastructure}
 
 ```text
 [6] Manage infrastructure

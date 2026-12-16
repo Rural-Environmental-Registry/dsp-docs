@@ -99,7 +99,7 @@ Para o time inteiro ver o mesmo mapa: combinem um número (por exemplo o padrão
 
 Índices depois da carga: GiST em `geom`, mais `cd_mun`, `status`, `dt_criacao`, `dt_atualizacao`.
 
-O terminal imprime tempos por etapa (helpers, truncate, carga, vínculo, índices; dentro da carga: país, ponto, buffer, onda) e projeta 100 mil, 1 milhão e 10 milhões com as **mesmas** opções. Contagens por tipo (círculo / complexo / fallback) ficam em `geo_sample.aoi_load_stats`. Um manifesto da última carga fica em `config/db/fake-source/cache/run-manifest.json`.
+O terminal imprime tempos por etapa (helpers, truncate, carga, vínculo, índices; dentro da carga: país, ponto, buffer, onda) e projeta 100 mil, 1 milhão e 10 milhões com as **mesmas** opções — isso cobre **só a geração da origem**. Tempos e disco do pipeline completo (migração, KPIs, CSV/GPKG) estão na [medição de referência (1 milhão)](large-test-measurement-1m.md). Contagens por tipo (círculo / complexo / fallback) ficam em `geo_sample.aoi_load_stats`. Um manifesto da última carga fica em `config/db/fake-source/cache/run-manifest.json`.
 
 ## Depois disto
 

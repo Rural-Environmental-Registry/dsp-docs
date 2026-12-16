@@ -99,7 +99,7 @@ For the whole team to see the same map: agree on a number (the default is fine) 
 
 Indexes after the load: GiST on `geom`, plus `cd_mun`, `status`, `dt_criacao`, `dt_atualizacao`.
 
-The terminal prints time per stage (helpers, truncate, load, link, indexes; inside the load: country, point, buffer, wave) and projects 100 thousand, 1 million, and 10 million at the **same** settings. Counts by type (circle / complex / fallback) live in `geo_sample.aoi_load_stats`. The last load’s manifest is `config/db/fake-source/cache/run-manifest.json`.
+The terminal prints time per stage (helpers, truncate, load, link, indexes; inside the load: country, point, buffer, wave) and projects 100 thousand, 1 million, and 10 million at the **same** settings — that covers **source generation only**. Full-pipeline time and disk (migration, KPIs, CSV/GPKG) are in the [reference measurement (1M properties)](large-test-measurement-1m.md). Counts by type (circle / complex / fallback) live in `geo_sample.aoi_load_stats`. The last load’s manifest is `config/db/fake-source/cache/run-manifest.json`.
 
 ## After this
 
