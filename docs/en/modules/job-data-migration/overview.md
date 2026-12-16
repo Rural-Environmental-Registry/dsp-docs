@@ -118,7 +118,7 @@ Technically this is watermark-based detection, skip-or-process decision, paged r
 |------|-----|
 | Data in databases | Migration job |
 | Layers visible in GeoServer / map | `./setup.sh` (or automatic publish after first scheduled load) |
-| Ready CSV files in S3 | [Geo-file job](../job-geo-file-generation/overview.md), on the schedule set in setup |
+| Ready CSV and GeoPackage files in S3 | [Geo-file job](../job-geo-file-generation/overview.md), on the schedule set in setup |
 
 When a migration **completes successfully**, the job **marks** which states/municipalities (levels 2 and 3) need a **new download file**. If migration **fails**, those marks **do not change** — avoids publishing downloads with incomplete data.
 
@@ -256,5 +256,5 @@ Required order in `application.yaml` is **L1 → L2 → L3 → area-of-interest 
 | Generic layers | [Generic layer migration](generic-layers.md) |
 | Wizard and `application.yaml` | [dsp-core](../core.md) · `dsp-job-data-migration/config/application/` |
 | Post-load checklist | [Post-migration validation](post-migration-validation.md) |
-| CSV pre-generation | [dsp-job-geo-file-generation](../job-geo-file-generation/overview.md) |
+| CSV and GeoPackage pre-generation | [dsp-job-geo-file-generation](../job-geo-file-generation/overview.md) |
 | Component flow | [Data flow](../../architecture/data-flow.md) |

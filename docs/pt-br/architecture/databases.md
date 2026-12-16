@@ -24,10 +24,10 @@ No fluxo completo do DSP (adotante real com fonte JDBC) entram **quatro** destin
 
 | Repositório | Onde fica | Tecnologia | Papel |
 |-------------|-----------|------------|--------|
-| **Banco de origem** | Infraestrutura do adotante (fora do Compose) | PostgreSQL/PostGIS ou outro banco acessível por JDBC | Dados geoespaciais da organização que você quer compartilhar na plataforma — **somente leitura** pelo job de migração |
+| **Banco de origem** | Infraestrutura do adotante (fora do Compose) | PostgreSQL/PostGIS | Dados geoespaciais da organização que você quer compartilhar na plataforma — **somente leitura** pelo job de migração |
 | **`dsp-db`** | Container `dsp-db` no Compose | PostgreSQL + PostGIS | Dados operacionais da plataforma (API, busca, KPIs), representações geo leves (bbox/centroide), flags de download territorial e schemas batch dos jobs |
 | **`dsp-geoserver-db`** | Container **`dsp-geoserver-db`** no Compose (**outro** Postgres, não é o `dsp-db`) | PostgreSQL + PostGIS | Mesmas entidades lógicas, mas com **`geom` completa** — só a migração (ETL) e leitores geo (GeoServers, geo-file) usam este banco para polígonos inteiros |
-| **Object storage** | Container `dsp-object-storage` no Compose (profile `object-storage`) | SeaweedFS (API compatível com S3) | Arquivos CSV de download **pré-gerados** por território; o backend lê daqui quando existem, em vez de montar tudo via WFS a cada pedido |
+| **Object storage** | Container `dsp-object-storage` no Compose (profile `object-storage`) | SeaweedFS (API compatível com S3) | Arquivos CSV e GeoPackage de download **pré-gerados** por território; o backend lê daqui quando existem, em vez de montar tudo via WFS a cada pedido |
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
   mig -->|grava geom · outro Postgres| gsdb
   geoJob -->|lê flags| dsp
   geoJob -->|lê geom| gsdb
-  geoJob -->|grava CSV| s3
+  geoJob -->|grava CSV e GPKG| s3
 ```
 
 Cada execução da migração faz **dual-write**: um destino operacional (`dsp-db`, sem polígono completo) e **outro banco** (`dsp-geoserver-db`) só para a geometria integral.
@@ -97,9 +97,9 @@ flowchart LR
   jobGeo -->|lê flags| dsp
   jobGeo -->|grava batch + limpa flags| dsp
   jobGeo -->|lê geom| ex
-  jobGeo -->|grava CSV| s3
+  jobGeo -->|grava CSV e GPKG| s3
   api -->|lê negócio| dsp
-  api -->|lê CSV| s3
+  api -->|lê CSV e GPKG| s3
   api -->|lê WFS fallback| gsDl
   gsEx -->|lê camadas| ex
   gsDl -->|lê camadas| ex
@@ -184,7 +184,7 @@ Se a migração **falha**, as flags **não** mudam. Mais contexto: [dsp-job-geo-
 | Componente | Fonte JDBC | `dsp-db` | `dsp-geoserver-db` | Outros |
 |------------|------------|----------|---------------------|--------|
 | Job migração | leitura | escrita `dsp` + `data_migration`; `area` e `kpi_measure` via kpi-job | escrita `geom` | — |
-| Job geo-file | — | **lê** flags · **grava** `geo_file_generation` e atualiza flags | **lê** `geom` | **grava** CSV no SeaweedFS |
+| Job geo-file | — | **lê** flags · **grava** `geo_file_generation` e atualiza flags | **lê** `geom` | **grava** CSV e GeoPackage no SeaweedFS |
 | Backend | — | **lê** / **grava** negócio (`dsp`) | — | **lê** S3 · **lê** WFS no Download (via API) |
 | GeoServer Exhibition | — | — | **lê** camadas (WMS/WFS) | — |
 | GeoServer Download | — | — | **lê** camadas (WFS) | — |

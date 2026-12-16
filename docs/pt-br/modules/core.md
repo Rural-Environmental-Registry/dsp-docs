@@ -224,7 +224,7 @@ Só os bancos publicam porta no host. Os serviços HTTP ficam acessíveis apenas
 | GeoServer DB (dsp-geoserver-db) | porta 20656 | Geometria completa `dsp.*` |
 | Job de migração (`dsp-job-migration`) | profile `migration`, sem porta HTTP | ETL da origem JDBC para dsp-db e geoserver-db |
 | Object storage (`dsp-object-storage`) | profile `object-storage`, porta host `8333` (opcional) | SeaweedFS (`weed mini`) — API S3 do DSP. Obrigatório no adotante real |
-| Job geo-file (`dsp-job-geo-file-generation`) | profile `object-storage`, sem porta HTTP | Pré-gera CSV de download no SeaweedFS. Obrigatório no adotante real |
+| Job geo-file (`dsp-job-geo-file-generation`) | profile `object-storage`, sem porta HTTP | Pré-gera CSV e GeoPackage de download no SeaweedFS. Obrigatório no adotante real |
 | GeoServer Exhibition | via gateway, `/geoserver-exhibition/` | WMS/WFS de mapa a partir do geoserver-db |
 | GeoServer Download | via gateway, `/geoserver-download/` | WFS de downloads (consumido pelo backend) |
 
@@ -238,7 +238,7 @@ flowchart LR
   exdb --> gsEx[GeoServer Exhibition WMS]
   exdb --> gsDl[GeoServer Download WFS]
   exdb --> geoFile[Job geo-file]
-  geoFile -->|CSV pré-gerado| s3[(dsp-object-storage SeaweedFS)]
+  geoFile -->|CSV e GPKG pré-gerados| s3[(dsp-object-storage SeaweedFS)]
   dspdb --> be[Backend serve API]
   be --> fe[Frontend consome API + WMS]
   be -->|WFS downloads| gsDl

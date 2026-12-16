@@ -21,7 +21,7 @@ The DSP is not a single monolith. It combines:
 
 - **Applications** (frontend, backend)
 - **Orchestration and configuration** (core)
-- **Jobs** — migration/sync from the JDBC source (`dsp-job-data-migration`) and pre-generation of download CSV in SeaweedFS object storage (`dsp-job-geo-file-generation`, Compose profile `object-storage`)
+- **Jobs** — migration/sync from the JDBC source (`dsp-job-data-migration`) and pre-generation of download CSV and GeoPackage in SeaweedFS object storage (`dsp-job-geo-file-generation`, Compose profile `object-storage`)
 - **Data infrastructure** (PostgreSQL/PostGIS, GeoServer)
 
 The goal is to **share geospatial data** reliably, with a synchronized base from the adopter JDBC source — in the [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) ecosystem, that data is typically rural environmental data, but the architecture does not depend on that specific domain (see [What is the DSP?](../what-is-the-dsp.md)).
@@ -73,9 +73,9 @@ flowchart LR
   gsDb --> gsEx
   gsDb --> gsDl
   gsDb --> jobGeo
-  jobGeo -->|"pre-generated CSV"| objStor
+  jobGeo -->|"pre-generated CSV and GPKG"| objStor
   be -->|WFS downloads| gsDl
-  be -->|CSV when available| objStor
+  be -->|CSV and GPKG when available| objStor
 
   classDef app fill:#0f766e22,color:#115e59,stroke:#0f766e,stroke-width:2px
   classDef geoCls fill:#16653422,color:#14532d,stroke:#166534,stroke-width:2px
@@ -158,8 +158,8 @@ flowchart TB
 | Presentation | [dsp-frontend](https://github.com/Rural-Environmental-Registry/dsp-frontend) | Web/maps UI for query and sharing |
 | API | [dsp-backend](https://github.com/Rural-Environmental-Registry/dsp-backend) | REST contracts, platform business data |
 | Integration / ETL | [dsp-job-data-migration](https://github.com/Rural-Environmental-Registry/dsp-job-data-migration) | Syncs attributes and geometry from the adopter source to DSP databases |
-| Download files | [dsp-job-geo-file-generation](../modules/job-geo-file-generation/overview.md) | Reads geometries in `geoserver-db`, generates territorial CSV, writes to object storage (schedule defined in setup) |
-| Object storage | SeaweedFS (`dsp-object-storage`, profile `object-storage`) | S3-compatible API; stores pre-generated CSVs the backend serves when they exist (local demo without JDBC usually omits this service) |
+| Download files | [dsp-job-geo-file-generation](../modules/job-geo-file-generation/overview.md) | Reads geometries in `geoserver-db`, generates territorial CSV and GeoPackage, writes to object storage (schedule defined in setup) |
+| Object storage | SeaweedFS (`dsp-object-storage`, profile `object-storage`) | S3-compatible API; stores pre-generated CSV and GeoPackage files the backend serves when they exist (local demo without JDBC usually omits this service) |
 | Geo publication | GeoServer Exhibition + GeoServer Download | Exhibition: map WMS/WFS; Download: export WFS (same geoserver-db) |
 | Persistence | PostgreSQL / PostGIS (2 databases in Compose) | `dsp-db` (business + one Spring Batch schema per job) and `dsp-geoserver-db` (geometries) |
 | Documentation | [dsp-docs](https://github.com/Rural-Environmental-Registry/dsp-docs) (this wiki) | Onboarding and cross-cutting standards for all repositories |
@@ -190,7 +190,7 @@ flowchart LR
   E -->|4a. Publish map| GEx[GeoServer Exhibition]
   E -->|4b. Publish downloads| GDl[GeoServer Download]
   E -->|5. Read geometry| JG[geo-file job]
-  JG -->|6. Pre-generated CSV| S3[(SeaweedFS S3)]
+  JG -->|6. Pre-generated CSV and GPKG| S3[(SeaweedFS S3)]
   JG -->|batch metadata| C
   C -->|7. Consume| F[backend]
   F -->|8. REST| H[frontend]
@@ -200,7 +200,7 @@ flowchart LR
 ```
 
 1. **Ingestion / sync** — migration job detects changes by watermark and dual-writes: `dsp-db` (business + bbox/centroid) and `geoserver-db` (full `geom`). Migration Spring Batch metadata lives in the `data_migration` schema on `dsp-db`.
-2. **Download pre-generation** — with object storage enabled (real adopter), the **migration watermark** defines which regions changed in the last successful sync; migration marks those territories on `dsp-db` (`requires_s3_file_regeneration`). The geo-file job processes only pending items: reads geometry in `geoserver-db`, publishes CSV to **SeaweedFS**, and clears the flag per territory. Geo-file batch metadata uses the `geo_file_generation` schema on the same `dsp-db`.
+2. **Download pre-generation** — with object storage enabled (real adopter), the **migration watermark** defines which regions changed in the last successful sync; migration marks those territories on `dsp-db` (`requires_s3_file_regeneration`). The geo-file job processes only pending items: reads geometry in `geoserver-db`, publishes CSV and GeoPackage to **SeaweedFS**, and clears the flag per territory. Geo-file batch metadata uses the `geo_file_generation` schema on the same `dsp-db`.
 3. **Publication** — GeoServer Exhibition and GeoServer Download read **only** `geoserver-db` (isolated processes).
 4. **Consumption via API** — backend reads `dsp-db` (no full polygons). For downloads, it prefers SeaweedFS bytes when the pre-generated file exists; otherwise queries **GeoServer Download** via WFS (internal Docker network, not through the gateway).
 5. **Consumption via UI** — frontend consumes the backend API (search, KPIs, downloads) and, for maps, WMS/WFS from **GeoServer Exhibition**. Everything from the browser goes through the **gateway**, same origin.

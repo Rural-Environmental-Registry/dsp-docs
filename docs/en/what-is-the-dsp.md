@@ -2,9 +2,9 @@
 
 ## What is the DSP?
 
-The **DSP (Data Sharing Platform)** is a **generic** platform for synchronizing, publishing, and sharing geospatial data from any JDBC source—it does not require a specific schema or data domain. In practice, the DSP was created and is maintained as a **complement to the [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module)** ecosystem (*Rural Environmental Registry*, a digital public good / DPG), and that is the context in which this documentation uses rural environmental data examples.
+The [**DSP (Data Sharing Platform)**](https://www.digitalpublicgoods.net/r/rer-dsp-rural-environmental-registry-data-sharing-platform) is a digital public good (DPG) and a **generic** platform for synchronizing, publishing, and sharing geospatial data from a PostgreSQL/PostGIS database—it does not require a specific schema or data domain. The goal is to share that data reliably, from a synchronized copy of the adopter’s JDBC source, without querying the production database in real time.
 
-The goal is to share geospatial data reliably, with a synchronized copy from the adopter’s JDBC source—in the [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) ecosystem that data is typically rural environmental information, but the same mechanism applies to any other domain. The DSP idea emerged after the [Brazilian CAR public consultation](https://consulta.car.gov.br/) matured: generalize that map-based consultation and sharing experience for any organization that already maintains a geospatial database (for example, a rural environmental registry), without querying the production database in real time.
+The idea emerged after the [Brazilian CAR public consultation](https://consulta.car.gov.br/) matured: generalize that map-based consultation and sharing experience for any organization that already maintains a geospatial database. A relevant application is the [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) ecosystem (*Rural Environmental Registry*, a digital public good / DPG), where the data is typically rural environmental information. The same mechanism applies to any other domain, and that is the context in which this documentation uses property and environmental-layer examples.
 
 ## What problem does it solve?
 

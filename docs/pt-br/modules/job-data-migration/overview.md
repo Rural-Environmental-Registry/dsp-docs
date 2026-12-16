@@ -257,5 +257,5 @@ A ordem obrigatória no `application.yaml` é **L1 → L2 → L3 → area-of-int
 | Camadas genéricas | [Migração de camadas genéricas](generic-layers.md) |
 | Wizard e `application.yaml` | [dsp-core](../core.md) · `dsp-job-data-migration/config/application/` |
 | Checklist pós-carga | [Validação pós-migração](post-migration-validation.md) |
-| Pré-geração de CSV | [dsp-job-geo-file-generation](../job-geo-file-generation/overview.md) |
+| Pré-geração de CSV e GeoPackage | [dsp-job-geo-file-generation](../job-geo-file-generation/overview.md) |
 | Fluxo entre componentes | [Fluxo de dados](../../architecture/data-flow.md) |
