@@ -52,7 +52,7 @@ Se não houver malhas: *No meshes. Use [1] Initialize environment.* Se houver ma
 
 *Legenda: origem na porta `20659`. Nomes terra + ave + adjetivo + cor + dois dígitos.*
 
-## Opção 6 — Manage infrastructure
+## Opção 6 — Manage infrastructure {#opcao-6-manage-infrastructure}
 
 ```text
 [6] Manage infrastructure

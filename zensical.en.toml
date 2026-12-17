@@ -75,12 +75,13 @@ nav = [
   },
   { "Generate large test databases" = [
       { "Overview" = "guides/large-test-databases.md" },
+      { "Reference measurement (1M properties)" = "guides/large-test-measurement-1m.md" },
       { "Initialize environment" = "guides/large-test-initialize.md" },
       { "Manage properties" = "guides/large-test-properties.md" },
       { "Inject defects" = "guides/large-test-defects.md" },
       { "Check status" = "guides/large-test-status.md" },
       { "Generate DSP configuration" = "guides/large-test-dsp-config.md" },
-      { "Manage infrastructure" = "guides/large-test-status.md#option-6-manage-infrastructure" },
+      { "Manage infrastructure" = "guides/large-test-status/#option-6-manage-infrastructure" },
     ]
   },
 ]

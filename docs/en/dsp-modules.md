@@ -7,7 +7,7 @@ The DSP is made up of **6 application/job repositories** under [Rural-Environmen
 | Module | Responsibility | Main technology | More details |
 |--------|----------------|-----------------|--------------|
 | [dsp-core](https://github.com/Rural-Environmental-Registry/dsp-core) | Orchestration and configuration: `./config.sh`, `./setup.sh`, `./start.sh`; starts databases, **gateway**, two **GeoServers** (Exhibition + Download), **object storage** (profile `object-storage`), and orchestrates builds of the other modules | Docker Compose, Python 3 (wizard) | [More details](modules/core.md) |
-| [dsp-backend](https://github.com/Rural-Environmental-Registry/dsp-backend) | REST API—business data, territories, downloads (WFS or CSV pre-generated in S3) | Java 21 + Spring Boot 3.4.2 + PostGIS | [More details](modules/backend.md) |
+| [dsp-backend](https://github.com/Rural-Environmental-Registry/dsp-backend) | REST API—business data, territories, downloads (WFS or CSV and GeoPackage pre-generated in S3) | Java 21 + Spring Boot 3.4.2 + PostGIS | [More details](modules/backend.md) |
 | [dsp-frontend](https://github.com/Rural-Environmental-Registry/dsp-frontend) | Web UI—search, KPIs, interactive map | Vue 3 + Vite + TypeScript | [More details](modules/frontend.md) |
 | [dsp-job-data-migration](https://github.com/Rural-Environmental-Registry/dsp-job-data-migration) | Geospatial ETL—synchronizes the adopter JDBC source with `dsp-db` and `geoserver-db` (dual-write); post-migration KPI job (AOI `area` + `kpi_measure`) | Java 21 + Spring Batch | [More details](modules/job-data-migration/overview.md) |
 | [dsp-job-geo-file-generation](https://github.com/Rural-Environmental-Registry/dsp-job-geo-file-generation) | Pre-generates territorial download files and publishes to object storage; keeps consultation fast at high volume (e.g. [SICAR](https://www.car.gov.br/) scale) | Java 21 + Spring Boot / Batch | [More details](modules/job-geo-file-generation/overview.md) |
@@ -16,7 +16,7 @@ The DSP is made up of **6 application/job repositories** under [Rural-Environmen
 !!! note "Local demo vs real adopter"
     **Local demo (evaluation only)**—In [Quick start](guides/quick-start.md) you run the DSP with a synthetic Brazil seed: sample squares on the map, filters, KPIs, and site navigation, without connecting your organization’s database. For that goal (exploring the UI and consultation flow) you **do not need** the geo-file job or object storage (S3). If someone requests a download in the demo, the backend can use GeoServer Download (WFS), which is acceptable at small volume with fictitious data.
 
-    **Real adopter (production and performance)**—When the JDBC source has millions of records and large territories (like the [Brazilian CAR public consultation](https://consulta.car.gov.br/)), generating export files on demand in GeoServer and the database on every click overloads the stack and slows downloads. That is why the full installation enables the Compose profile `object-storage`: after each successful migration, the **watermark** indicates which territories changed and migration marks in `dsp-db` which regions need a new file; [dsp-job-geo-file-generation](https://github.com/Rural-Environmental-Registry/dsp-job-geo-file-generation) **pre-generates** only those CSVs and stores them in SeaweedFS (`dsp-object-storage`). The backend serves those bytes when available, with fallback to WFS. Downloads stay fast and GeoServer is reserved mainly for maps (WMS/WFS for viewing), not repeated bulk exports.
+    **Real adopter (production and performance)**—When the JDBC source has millions of records and large territories (like the [Brazilian CAR public consultation](https://consulta.car.gov.br/)), generating export files on demand in GeoServer and the database on every click overloads the stack and slows downloads. That is why the full installation enables the Compose profile `object-storage`: after each successful migration, the **watermark** indicates which territories changed and migration marks in `dsp-db` which regions need a new file; [dsp-job-geo-file-generation](https://github.com/Rural-Environmental-Registry/dsp-job-geo-file-generation) **pre-generates** only those CSV and GeoPackage files and stores them in SeaweedFS (`dsp-object-storage`). The backend serves those bytes when available, with fallback to WFS. Downloads stay fast and GeoServer is reserved mainly for maps (WMS/WFS for viewing), not repeated bulk exports.
 
     Summary: local test = map + site with sample data, no S3; real high-volume use = S3 + pre-generation recommended. Details: [Architecture](architecture/overview.md) and [Full installation](guides/full-installation.md).
 
@@ -65,9 +65,9 @@ flowchart LR
   gsDb --> gsEx
   gsDb --> gsDl
   gsDb --> jobGeo
-  jobGeo -->|"pre-generated CSV"| objStor
+  jobGeo -->|"pre-generated CSV and GPKG"| objStor
   be -->|WFS downloads| gsDl
-  be -->|CSV when available| objStor
+  be -->|CSV and GPKG when available| objStor
 
   classDef app fill:#0f766e22,color:#115e59,stroke:#0f766e,stroke-width:2px
   classDef geoCls fill:#16653422,color:#14532d,stroke:#166534,stroke-width:2px

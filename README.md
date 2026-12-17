@@ -49,9 +49,9 @@ flowchart LR
   gsDb --> gsEx
   gsDb --> gsDl
   gsDb --> jobGeo
-  jobGeo -->|"pre-generated CSV"| objStor
+  jobGeo -->|"pre-generated CSV and GPKG"| objStor
   be -->|WFS downloads| gsDl
-  be -->|CSV when available| objStor
+  be -->|CSV and GPKG when available| objStor
 
   classDef app fill:#0f766e22,color:#115e59,stroke:#0f766e,stroke-width:2px
   classDef geoCls fill:#16653422,color:#14532d,stroke:#166534,stroke-width:2px

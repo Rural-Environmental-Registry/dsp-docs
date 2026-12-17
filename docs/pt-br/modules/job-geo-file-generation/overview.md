@@ -23,7 +23,7 @@ Job batch do [DSP](../../index.md) que **pré-gera arquivos de download territor
 | Entrada | Saída |
 |---------|--------|
 | Flags em `dsp.territory_level_2` / `_3` | CSV e GeoPackage no bucket S3 |
-| Feições em `dsp-geoserver-db` (mesma base do WFS) | Metadados `generated-at` no objeto |
+| Feições em `dsp-geoserver-db` (mesma base do WFS) | Metadados `generated-at` e `data-updated-at` no objeto |
 | `downloadThemesConfig.json` | Flags desligadas + `last_generated_s3_file_at` por território |
 
 Reduz carga no GeoServer Download em consultas públicas de grande volume (ex.: escala [consulta CAR](https://consulta.car.gov.br/)).
@@ -57,7 +57,7 @@ flowchart LR
 1. Lista territórios com `requires_s3_file_regeneration = true` (nível 2 antes do 3).
 2. Para cada território, percorre temas habilitados em `downloadThemesConfig.json` e os `formats[]` de cada tema.
 3. Exporta lendo **`dsp-geoserver-db`** (paridade com WFS).
-4. Publica no bucket; user-metadata `generated-at` (ISO UTC) — o backend usa como `lastFileGenerated`.
+4. Publica no bucket. User-metadata `generated-at` (instante do `PutObject`, ISO UTC) — o backend usa como `lastFileGenerated`. User-metadata `data-updated-at` (maior `updated_at` do recorte, mesmo ISO UTC; coluna `date` fica `yyyy-MM-dd`) — o backend usa como `lastUpdate` quando o objeto existe. Sem `updated_at` na tabela, ou com todos os valores nulos, essa metadata não é gravada.
 5. Só desliga a flag e grava `last_generated_s3_file_at` quando **todos** os formatos habilitados do território foram publicados. Falha parcial mantém pendente para a próxima rodada.
 
 Se o bucket não existir, o job registra erro, não publica e termina sem derrubar o processo — flags permanecem para a próxima tentativa.

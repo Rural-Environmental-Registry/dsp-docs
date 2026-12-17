@@ -19,6 +19,8 @@ Responda às perguntas. Cada opção tem uma página com o que é gerado e o que
 
     Use-o para **gerar bases grandes**, **testar infraestrutura** (disco, RAM, tempo de carga, GeoServers) e **desenvolver** com o mesmo caminho da instalação real: migração JDBC, mapa, KPIs e downloads, em escala.
 
+Para **dimensionar disco e janela de carga** com cerca de **1 milhão de imóveis** no mesmo perfil do menu (10% de geometrias complexas, quatro temas, CSV/GPKG por UF e município), use a [medição de referência (1 milhão)](large-test-measurement-1m.md): ~**12 h 25 min** e ~**211 GB** no pipeline DSP com origem JDBC já pronta (~**13 h 40 min** / ~**249 GB** se a origem fake for gerada do zero).
+
 ## Qual caminho usar?
 
 | Eu quero… | Use |
@@ -72,8 +74,9 @@ flowchart LR
 
 ## Páginas deste guia
 
-| Menu | Página |
+| Menu / tema | Página |
 |------|--------|
+| **Planejamento de capacidade (1M)** | [Medição de referência (1 milhão)](large-test-measurement-1m.md) |
 | **[1] Initialize environment** | [Inicializar ambiente](large-test-initialize.md) |
 | **[2] Manage properties (AOI)** | [Gerenciar imóveis](large-test-properties.md) |
 | **[3] Inject defects** | [Injetar defeitos](large-test-defects.md) |

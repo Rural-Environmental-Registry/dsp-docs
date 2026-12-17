@@ -24,10 +24,10 @@ In the full DSP flow (real adopter with JDBC source), there are **four** distinc
 
 | Repository | Location | Technology | Role |
 |-------------|-----------|------------|--------|
-| **Source database** | Adopter infrastructure (outside Compose) | PostgreSQL/PostGIS or other JDBC-accessible database | Geospatial data from the organization you want to share on the platform — **read-only** by the migration job |
+| **Source database** | Adopter infrastructure (outside Compose) | PostgreSQL/PostGIS | Geospatial data from the organization you want to share on the platform — **read-only** by the migration job |
 | **`dsp-db`** | `dsp-db` container in Compose | PostgreSQL + PostGIS | Platform operational data (API, search, KPIs), lightweight geo representations (bbox/centroid), territorial download flags, and job batch schemas |
 | **`dsp-geoserver-db`** | **`dsp-geoserver-db`** container in Compose (**separate** Postgres, not `dsp-db`) | PostgreSQL + PostGIS | Same logical entities, but with **full `geom`** — only migration (ETL) and geo readers (GeoServers, geo-file) use this database for whole polygons |
-| **Object storage** | `dsp-object-storage` container in Compose (profile `object-storage`) | SeaweedFS (S3-compatible API) | **Pre-generated** territorial download CSV files; the backend reads from here when they exist, instead of building everything via WFS on every request |
+| **Object storage** | `dsp-object-storage` container in Compose (profile `object-storage`) | SeaweedFS (S3-compatible API) | **Pre-generated** territorial download CSV and GeoPackage files; the backend reads from here when they exist, instead of building everything via WFS on every request |
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
   mig -->|write geom · separate Postgres| gsdb
   geoJob -->|read flags| dsp
   geoJob -->|read geom| gsdb
-  geoJob -->|write CSV| s3
+  geoJob -->|write CSV and GPKG| s3
 ```
 
 Each migration run performs **dual-write**: one operational destination (`dsp-db`, no full polygon) and **another database** (`dsp-geoserver-db`) only for integral geometry.
@@ -97,9 +97,9 @@ flowchart LR
   jobGeo -->|read flags| dsp
   jobGeo -->|write batch + clear flags| dsp
   jobGeo -->|read geom| ex
-  jobGeo -->|write CSV| s3
+  jobGeo -->|write CSV and GPKG| s3
   api -->|read business| dsp
-  api -->|read CSV| s3
+  api -->|read CSV and GPKG| s3
   api -->|read WFS fallback| gsDl
   gsEx -->|read layers| ex
   gsDl -->|read layers| ex
@@ -184,7 +184,7 @@ If migration **fails**, flags do **not** change. More context: [dsp-job-geo-file
 | Component | JDBC source | `dsp-db` | `dsp-geoserver-db` | Other |
 |------------|------------|----------|---------------------|--------|
 | Migration job | read | write `dsp` + `data_migration`; `area` and `kpi_measure` via kpi-job | write `geom` | — |
-| Geo-file job | — | **read** flags · **write** `geo_file_generation` and update flags | **read** `geom` | **write** CSV to SeaweedFS |
+| Geo-file job | — | **read** flags · **write** `geo_file_generation` and update flags | **read** `geom` | **write** CSV and GeoPackage to SeaweedFS |
 | Backend | — | **read** / **write** business (`dsp`) | — | **read** S3 · **read** WFS on Download (via API) |
 | GeoServer Exhibition | — | — | **read** layers (WMS/WFS) | — |
 | GeoServer Download | — | — | **read** layers (WFS) | — |

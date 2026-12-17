@@ -75,12 +75,13 @@ nav = [
   },
   { "Gerar bases grandes para teste" = [
       { "Visão geral" = "guides/large-test-databases.md" },
+      { "Medição de referência (1 milhão)" = "guides/large-test-measurement-1m.md" },
       { "Inicializar ambiente" = "guides/large-test-initialize.md" },
       { "Gerenciar imóveis" = "guides/large-test-properties.md" },
       { "Injetar defeitos" = "guides/large-test-defects.md" },
       { "Conferir status" = "guides/large-test-status.md" },
       { "Gerar configuração do DSP" = "guides/large-test-dsp-config.md" },
-      { "Gerenciar infraestrutura" = "guides/large-test-status.md#opcao-6-manage-infrastructure" },
+      { "Gerenciar infraestrutura" = "guides/large-test-status/#opcao-6-manage-infrastructure" },
     ]
   },
 ]

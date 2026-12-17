@@ -1,26 +1,28 @@
-# [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) DSP — Documentação
+# DSP — Documentação
 
-Portal de documentação da **Data Sharing Platform (DSP)** do ecossistema [**RER**](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) (*Rural Environmental Registry*).
+Portal de documentação da [**Data Sharing Platform (DSP)**](https://www.digitalpublicgoods.net/r/rer-dsp-rural-environmental-registry-data-sharing-platform): plataforma para sincronizar, visualizar e publicar dados geoespaciais a partir de uma fonte JDBC, sem consultar o banco de produção em tempo real.
 
-## [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) e DSP em uma frase cada
+## O que é o DSP
 
-O [**RER**](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) (*Rural Environmental Registry*) é um bem público digital (DPG) para o cadastro de informações ambientais geoespaciais declaradas em propriedades rurais. O sistema do Cadastro Ambiental Rural (CAR), aprimorado em parceria com a Dataprev, foi [lançado na COP30 pelo MGI sob essa nomenclatura como o primeiro bem público digital do governo brasileiro](https://www.dataprev.gov.br/noticias/na-cop30-mgi-lanca-car-como-primeiro-bem-publico-digital-do-governo-brasileiro) no catálogo internacional da Digital Public Goods Alliance (DPGA).
+O [**DSP**](https://www.digitalpublicgoods.net/r/rer-dsp-rural-environmental-registry-data-sharing-platform) (*Data Sharing Platform*) é um bem público digital (DPG) que **compartilha, visualiza e publica** dados geoespaciais para o público geral ou para parceiros. A fonte é um banco PostgreSQL/PostGIS; a plataforma não exige um schema ou domínio específico. A arquitetura combina uma API REST, um frontend web, bancos PostgreSQL/PostGIS, GeoServer e rotinas de migração e sincronização.
 
-No **contexto brasileiro**, o módulo de cadastro do [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) equivale ao **Módulo de Cadastro Pré-Preenchido** do [SICAR](https://www.car.gov.br/): é por ele que proprietários e responsáveis cadastram e atualizam imóveis rurais de forma facilitada, com dados pré-preenchidos e integração entre bases públicas.
+No **contexto brasileiro**, o DSP equivale à [consulta pública do CAR](https://consulta.car.gov.br/): interface em que qualquer pessoa consulta no mapa os dados ambientais declarados nos imóveis rurais cadastrados, com filtros, indicadores e camadas geográficas.
+
+![Tela inicial do DSP — mapa e filtros](assets/images/dsp-home.png)
+
+*Legenda: tela inicial do DSP — mapa, hierarquia territorial e busca de imóveis (equivalente à consulta pública do CAR no contexto brasileiro).*
+
+## Uma aplicação relevante: o RER
+
+O [**RER**](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) (*Rural Environmental Registry*) é o DPG de cadastro de informações ambientais geoespaciais em imóveis rurais; o DSP publica esses dados para consulta e download. No contexto nacional, o cadastro corresponde ao **Cadastro Ambiental Rural (CAR)**, aprimorado em parceria com a Dataprev. Em novembro de 2025, na COP30, o MGI [reconheceu o CAR como bem público digital](https://www.gov.br/gestao/pt-br/assuntos/noticias/2025/novembro/na-cop30-mgi-lanca-o-car-como-primeiro-bem-publico-digital-do-brasil) — o primeiro do governo federal no catálogo da Digital Public Goods Alliance (DPGA) — com a denominação internacional *Rural Environmental Registry* (RER).
+
+No **contexto brasileiro**, o módulo de cadastro do [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) equivale ao [**Módulo de Cadastro Pré-Preenchido**](https://www.gov.br/car/pt-br/assuntos/sicar-federal-orientacoes-de-uso#modulo-de-cadastro-pre-preenchido) do [SICAR](https://www.car.gov.br/): é por ele que proprietários e responsáveis cadastram e atualizam imóveis rurais de forma facilitada, com dados pré-preenchidos e integração entre bases públicas.
 
 ![Módulo de cadastro RER — mapa na tela de registro de propriedade](assets/images/rer-register-property-map.png)
 
 *Legenda: interface do módulo de cadastro do [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module) (cadastro pré-preenchido), com mapa para localizar e registrar o imóvel rural.*
 
-O **DSP** (*Data Sharing Platform*) é a plataforma que **compartilha, visualiza e publica** esses dados ambientais para o público geral. Embora atenda ao [RER](https://www.digitalpublicgoods.net/r/rural-environmental-registry-registration-module), sua aplicação não se limita a ele, podendo ser utilizada em outros contextos de forma simples e sem complicações. Para isso, sua arquitetura combina uma API REST, um frontend web, bancos PostgreSQL/PostGIS, GeoServer e rotinas de migração e sincronização de dados.
-
-No **contexto brasileiro**, o DSP equivale à [consulta pública do CAR](https://consulta.car.gov.br/): interface em que qualquer pessoa consulta no mapa os dados ambientais declarados nos imóveis rurais cadastrados, com filtros, indicadores e camadas geográficas.
-
-![Consulta pública do DSP — tela inicial com mapa e filtros](assets/images/dsp-home.png)
-
-*Legenda: tela inicial da consulta pública do DSP — mapa, hierarquia territorial e busca de imóveis (equivalente à consulta pública do CAR no contexto brasileiro).*
-
-## Arquitetura em alto nível
+## Arquitetura do software
 
 ```mermaid
 flowchart LR
@@ -65,9 +67,9 @@ flowchart LR
   gsDb --> gsEx
   gsDb --> gsDl
   gsDb --> jobGeo
-  jobGeo -->|"CSV pré-gerado"| objStor
+  jobGeo -->|"CSV e GPKG pré-gerados"| objStor
   be -->|WFS downloads| gsDl
-  be -->|CSV quando disponível| objStor
+  be -->|CSV e GPKG quando disponíveis| objStor
 
   classDef app fill:#0f766e22,color:#115e59,stroke:#0f766e,stroke-width:2px
   classDef geoCls fill:#16653422,color:#14532d,stroke:#166534,stroke-width:2px
@@ -89,7 +91,7 @@ flowchart LR
 !!! tip "Por onde começar"
     O ponto de entrada operacional é o repositório `dsp-core`: use `./config.sh`, `./setup.sh` e `./start.sh` para subir a stack com Docker Compose (bancos PostgreSQL/PostGIS, gateway nginx, GeoServers Exhibition e Download, backend, frontend e job de migração).
 
-    Na instalação com fonte JDBC real, o core também sobe object storage (SeaweedFS) e o job geo-file (CSV de download pré-gerado), via profile Compose `object-storage`. No [Começando rápido](guides/quick-start.md) (demo com seed sintético) esses dois serviços não entram — os downloads usam o GeoServer Download.
+    Na instalação com fonte JDBC real, o core também sobe object storage (SeaweedFS) e o job geo-file (CSV e GeoPackage de download pré-gerados), via profile Compose `object-storage`. No [Começando rápido](guides/quick-start.md) (demo com seed sintético) esses dois serviços não entram — os downloads usam o GeoServer Download.
 
 ## Por onde começar
 
